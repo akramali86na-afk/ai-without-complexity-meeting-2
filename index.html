@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>اللقاء الثاني: COMMUNICATE — هندسة البرومبت من العشوائية للتحكم | AI بدون تعقيد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1B33; --navy-2:#123A6B; --blue:#1E90D6; --gold:#E0A92E; --gold-d:#9a7a35;
+    --bg:#0d1a2e; --stage:#f7f5f0; --card:#ffffff; --ink:#1c2430; --muted:#5b6b7f;
+    --line:#e3ddcd; --soft:#f7f5f0; --note-bg:#fdf6e0; --note-line:#e7d9a8; --note-ink:#7a5c14;
+    --veil:rgba(13,26,46,.86);
+    --shadow:0 18px 50px rgba(2,10,24,.55);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081222; --stage:#101b2e; --card:#16233a; --ink:#eef2f8; --muted:#a7b4c6;
+      --line:#2c3d59; --soft:#1b2a44; --note-bg:#2a2410; --note-line:#5c4d1e; --note-ink:#e8cf8a;
+      --veil:rgba(6,13,26,.90);
+      --shadow:0 18px 50px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;
+    color:var(--ink);
+    display:flex; flex-direction:column; min-height:100dvh;
+    background-color:var(--bg);
+    background-image:linear-gradient(var(--veil),var(--veil)),url("epic_bg.jpg");
+    background-size:cover,cover; background-position:center,center;
+    background-attachment:fixed,fixed; background-repeat:no-repeat,no-repeat;
+  }
+  button{font-family:inherit; min-height:44px; cursor:pointer}
+
+  .topbar{
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    background:var(--navy); color:#fff; flex-wrap:wrap;
+  }
+  .topbar .t{font-family:Cairo,sans-serif; font-weight:800; font-size:15px; line-height:1.4}
+  .topbar .t span{color:var(--gold)}
+  .topbar .sp{flex:1}
+  .tbtn{
+    border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff;
+    border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .tbtn:hover{background:rgba(255,255,255,.12)}
+  .progress{height:5px; background:rgba(27,54,93,.18)}
+  .progress i{display:block; height:100%; background:var(--gold); width:7.14%; transition:width .6s ease}
+  .autoprogress{height:3px; background:rgba(27,54,93,.12)}
+  .autoprogress i{display:block; height:100%; background:var(--blue); width:0}
+  .tbtn.play{background:var(--gold); color:#241a04; border-color:var(--gold); font-weight:800}
+  .tbtn.play.off{background:transparent; color:#fff; border-color:rgba(255,255,255,.35); font-weight:600}
+
+  .site-banner{width:min(1080px,100%); margin:0 auto; padding:14px 14px 0}
+  .site-banner img{
+    display:block; width:100%; height:auto; border-radius:16px;
+    border:1px solid rgba(224,169,46,.55); box-shadow:var(--shadow);
+  }
+
+  .cover-fig{margin-bottom:20px}
+  .cover-fig img{
+    display:block; width:100%; height:auto; border-radius:14px;
+    border:1px solid rgba(224,169,46,.55);
+  }
+  .cover-fig figcaption{
+    margin-top:8px; font-size:14px; color:var(--muted); line-height:1.7; font-weight:600;
+  }
+  .cover-fig figcaption b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .cover-fig figcaption b{color:var(--gold)} }
+  .cover-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:26px; align-items:center; flex:1}
+  .cover-grid .cover-fig{margin-bottom:0}
+  @media (max-width:760px){ .cover-grid{grid-template-columns:1fr; gap:18px} }
+
+  .brand-band{margin-bottom:20px}
+  .brand-band img{
+    display:block; width:100%; height:170px; object-fit:cover; object-position:center;
+    border-radius:14px; border:1px solid rgba(224,169,46,.55);
+  }
+  @media (max-width:620px){ .brand-band img{height:120px} }
+
+  main{flex:1; display:flex; align-items:center; justify-content:center; padding:18px 14px 6px; width:100%}
+  .deck{width:min(980px,100%)}
+  .slide{
+    display:none; background:var(--card); border-radius:20px; box-shadow:var(--shadow);
+    border-top:8px solid var(--gold);
+    padding:clamp(24px,4.5vw,44px) clamp(20px,4.5vw,48px);
+    min-height:min(62dvh,560px);
+  }
+  .slide.active{display:flex; flex-direction:column; animation:fade .45s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  .slide.active>*{animation:rise .55s cubic-bezier(.2,.7,.3,1) both}
+  .slide.active>*:nth-child(2){animation-delay:.07s}
+  .slide.active>*:nth-child(3){animation-delay:.14s}
+  .slide.active>*:nth-child(4){animation-delay:.21s}
+  .slide.active>*:nth-child(5){animation-delay:.28s}
+  .slide.active>*:nth-child(6){animation-delay:.35s}
+  @keyframes rise{from{opacity:0; transform:translateY(16px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .slide.active{animation:none} .slide.active>*{animation:none} .progress i{transition:none} }
+
+  .kicker{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+  .kicker .n{font-family:Cairo,sans-serif; font-weight:800; font-size:13px; color:var(--gold-d); letter-spacing:.3px}
+  .chip{font-size:12.5px; font-weight:700; color:#fff; background:var(--navy-2); border-radius:999px; padding:3px 12px; line-height:1.7}
+  h1{font-family:Cairo,sans-serif; font-weight:900; font-size:clamp(30px,6vw,48px); color:var(--navy); line-height:1.3}
+  @media (prefers-color-scheme: dark){ h1,h2{color:#dbe6f5} }
+  h2{font-family:Cairo,sans-serif; font-weight:800; font-size:clamp(24px,4.8vw,36px); color:var(--navy); line-height:1.4; margin-bottom:4px}
+  .lead{font-size:clamp(16px,3.1vw,20px); color:var(--muted); line-height:1.85; margin-top:8px}
+  ul.items{list-style:none; margin-top:18px; display:grid; gap:11px}
+  ul.items li{
+    background:var(--soft); border:1px solid var(--line); border-inline-start:4px solid var(--gold);
+    border-radius:12px; padding:12px 16px; font-size:clamp(15px,2.9vw,18.5px); line-height:1.8;
+  }
+  ul.items li b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ ul.items li b{color:var(--gold)} }
+  .quote{margin-top:auto; padding-top:18px}
+  .quote .box{
+    background:var(--navy); color:#fff; border-radius:14px; padding:16px 20px;
+    font-size:clamp(16px,3.2vw,20.5px); line-height:1.85; font-weight:600;
+  }
+  .quote .box span{color:var(--gold)}
+  .note{
+    margin-top:14px; font-size:14.5px; color:var(--note-ink); background:var(--note-bg);
+    border:1px solid var(--note-line); border-radius:10px; padding:10px 14px; line-height:1.75;
+  }
+  .foot{margin-top:16px; font-size:14.5px; color:var(--muted); line-height:1.75}
+
+  .vs{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px}
+  .vs .col{border-radius:14px; padding:16px 18px; border:1px solid var(--line); background:var(--soft)}
+  .vs .col.bad{border-color:#d9a7a0; background:#fdf1ef}
+  .vs .col.good{border-color:#a9c8a4; background:#f1f8ef}
+  @media (prefers-color-scheme: dark){
+    .vs .col.bad{background:#33202a; border-color:#6e3a44}
+    .vs .col.good{background:#1d2f22; border-color:#3c5c40}
+  }
+  .vs h3{font-family:Cairo,sans-serif; font-size:17px; margin-bottom:8px}
+  .vs .col.bad h3{color:#b3402f}.vs .col.good h3{color:#3d7a34}
+  @media (prefers-color-scheme: dark){ .vs .col.bad h3{color:#f0a294}.vs .col.good h3{color:#9fd08f} }
+  .vs p{font-size:clamp(15px,2.8vw,17.5px); line-height:1.8}
+  .vs .nums{margin-top:10px; font-weight:700; font-size:14.5px}
+  @media (max-width:620px){ .vs{grid-template-columns:1fr} }
+
+  .timings{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px}
+  .timings .tblock{
+    background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:12px 15px;
+    font-size:15.5px; line-height:1.7; color:var(--ink); text-align:start; width:100%;
+  }
+  .timings .tblock:hover{border-color:var(--gold)}
+  .timings b{color:var(--navy); display:block; font-family:Cairo,sans-serif; font-size:15.5px}
+  @media (prefers-color-scheme: dark){ .timings b{color:var(--gold)} }
+  @media (max-width:560px){ .timings{grid-template-columns:1fr} }
+
+  .eq{
+    margin-top:16px; background:var(--soft); border:1.5px dashed var(--gold);
+    border-radius:14px; padding:16px 18px; font-size:clamp(15.5px,3.1vw,19.5px);
+    line-height:1.9; font-weight:700; text-align:center;
+  }
+  .cols3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px}
+  .cols3 .box{border-radius:14px; padding:14px 15px; border:1px solid var(--line); background:var(--soft)}
+  .cols3 h3{font-family:Cairo,sans-serif; font-size:15.5px; color:var(--navy); margin-bottom:6px}
+  @media (prefers-color-scheme: dark){ .cols3 h3{color:var(--gold)} }
+  .cols3 p{font-size:14.5px; line-height:1.75}
+  @media (max-width:720px){ .cols3{grid-template-columns:1fr} }
+
+  nav.controls{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 14px 8px; width:min(980px,100%); margin:0 auto;
+  }
+  .navbtn{
+    border:1px solid rgba(255,255,255,.28); background:var(--navy); color:#fff; font-size:16.5px; font-weight:700;
+    padding:12px 24px; border-radius:999px; min-width:118px;
+  }
+  .navbtn.gold{background:var(--gold); color:#241a04}
+  .navbtn:disabled{opacity:.35; cursor:default}
+  #counter{font-weight:800; color:#e9eff8; font-size:16px; white-space:nowrap; font-family:Cairo,sans-serif}
+  .dots{display:flex; justify-content:center; gap:6px; padding:2px 10px 6px; flex-wrap:wrap}
+  .dots button{
+    width:32px; height:32px; min-height:32px; border-radius:50%; border:0; background:transparent;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .dots button i{width:9px; height:9px; border-radius:50%; background:#b9c2cf; display:block; transition:all .2s}
+  .dots button.on i{background:var(--gold); width:24px; border-radius:99px}
+  .hint{text-align:center; color:#bccbe0; font-size:13px; padding:0 16px 16px; line-height:1.7}
+
+  .overview{display:none; padding:18px 14px 30px; width:min(980px,100%); margin:0 auto}
+  .overview.open{display:block}
+  .overview h2{font-size:24px; margin-bottom:14px; color:#e9eff8}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px}
+  .grid button{
+    text-align:start; background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; color:var(--ink); min-height:44px;
+  }
+  .grid button:hover{border-color:var(--gold)}
+  .grid button.cur{border:2px solid var(--gold)}
+  .grid .gn{font-family:Cairo,sans-serif; font-weight:800; color:var(--gold-d); font-size:13px; display:block; margin-bottom:4px}
+  .grid .gt{font-weight:700; font-size:15.5px; line-height:1.6}
+
+  ul.items li .station{
+    display:block; width:100%; background:none; border:0; padding:0; min-height:0;
+    color:inherit; font-size:inherit; line-height:inherit; text-align:start;
+  }
+  ul.items li:has(.station):hover{border-color:var(--gold)}
+  .more{
+    display:inline-block; margin-top:8px; font-size:13px; font-weight:700; color:var(--gold-d);
+    background:var(--note-bg); border:1px solid var(--note-line); border-radius:999px; padding:2px 12px; line-height:1.7;
+  }
+  .tblock .more{margin-top:6px}
+
+  button.tap{font-family:inherit; color:inherit; text-align:start; cursor:pointer; width:100%}
+  button.tap:hover{border-color:var(--gold)}
+  .vs button.col{display:block}
+  .cols3 button.box{display:block}
+  .quote button.box{display:block; border:0; font-weight:600}
+  button.eq{display:block}
+  button.eq.tap{text-align:center}
+  button.note{display:block}
+  .quote .more,.note .more{margin-top:8px}
+  .eq .more{display:block; width:fit-content; margin:10px auto 0}
+
+  .modal-veil{
+    position:fixed; inset:0; z-index:60; background:rgba(4,10,22,.72);
+    display:flex; align-items:flex-end; justify-content:center; padding:0;
+  }
+  .modal-veil[hidden]{display:none}
+  .modal{
+    background:var(--card); color:var(--ink); width:min(760px,100%);
+    max-height:92dvh; display:flex; flex-direction:column;
+    border-radius:20px 20px 0 0; border-top:8px solid var(--gold);
+    box-shadow:var(--shadow); animation:fade .2s ease;
+  }
+  @media (min-width:700px){
+    .modal-veil{align-items:center; padding:22px}
+    .modal{border-radius:20px}
+  }
+  .modal-head{
+    display:flex; align-items:flex-start; gap:12px; padding:18px 20px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  .modal-head .mk{font-family:Cairo,sans-serif; font-weight:800; font-size:13px; color:var(--gold-d); margin-bottom:4px}
+  .modal-head h3{font-family:Cairo,sans-serif; font-weight:800; font-size:clamp(20px,4.6vw,26px); line-height:1.45; color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .modal-head h3{color:#dbe6f5} }
+  .modal-close{
+    flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+    background:var(--soft); color:var(--ink); font-size:19px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-close:hover{border-color:var(--gold)}
+  .modal-body{overflow-y:auto; padding:16px 20px 8px; -webkit-overflow-scrolling:touch}
+  .modal-body p{font-size:clamp(15.5px,3.4vw,17.5px); line-height:1.95; margin-bottom:14px}
+  .modal-body p b{color:var(--navy)}
+  @media (prefers-color-scheme: dark){ .modal-body p b{color:var(--gold)} }
+  .modal-body .mq{
+    background:var(--navy); color:#fff; border-radius:12px; padding:13px 16px;
+    font-weight:600; font-size:clamp(15.5px,3.4vw,17.5px); line-height:1.9; margin-bottom:14px;
+  }
+  .modal-body .mq span{color:var(--gold)}
+  .modal-foot{padding:12px 20px 18px; border-top:1px solid var(--line); text-align:center}
+  body.locked{overflow:hidden}
+
+  @media print{
+    .topbar,.progress,.autoprogress,nav.controls,.dots,.hint,.overview,.site-banner,.modal-veil{display:none !important}
+    body{background:#fff; background-image:none}
+    main{padding:0}
+    .slide{display:flex !important; flex-direction:column; box-shadow:none; border:1px solid #ccc; border-top:8px solid var(--gold); page-break-after:always; margin-bottom:16px; min-height:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="t">AI NAVIGATORS <span>•</span> اللقاء الثاني: COMMUNICATE (هندسة البرومبت من العشوائية للتحكم)</div>
+  <div class="sp"></div>
+  <button class="tbtn play" id="btnPlay" type="button" aria-pressed="true">⏸ إيقاف التشغيل التلقائي</button>
+  <button class="tbtn" id="btnOverview" type="button">كل الشرائح</button>
+  <button class="tbtn" id="btnFull" type="button">ملء الشاشة</button>
+</div>
+<div class="progress"><i id="bar"></i></div>
+<div class="autoprogress"><i id="autoFill"></i></div>
+
+<header class="site-banner">
+  <img src="workshop_banner.jpg" alt="ورشة الذكاء الاصطناعي بدون تعقيد — AI Without Complexity | AI Navigators — Abo Aisel">
+</header>
+
+<main id="stage">
+  <div class="deck" id="deck">
+
+    <!-- 01 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 01 من 14</span><span class="chip">DAY 2 • COMMUNICATE</span></div>
+      <div class="cover-grid">
+        <div>
+          <h1>هندسة البرومبت<br>من العشوائية للتحكم</h1>
+          <p class="lead">المتدرب يفهم لماذا تختلف النتائج، ويستخدم لوحة التحكم الـ 12 Keys، ثم يختار أبسط Framework مناسب، ويراجع البرومبت والنتيجة بـ Checklist.</p>
+          <p class="foot"><b>ساعتان</b> • LIVE DEMOS • PROMPT BATTLE • PROMPT CLINIC • MISSION 2</p>
+        </div>
+        <figure class="cover-fig">
+          <img src="trainer_hero.jpg" alt="أبو أيسل — AI Without Complexity — AI Navigators">
+          <figcaption>مع مدرب الورشة <b>أبو أيسل (Abo Aisel)</b> — AI Navigators</figcaption>
+        </figure>
+      </div>
+      <div class="quote"><div class="box">السؤال المحوري لليوم: <span>«إيه القرار اللي سيبته للأداة… وهو ما كانش المفروض يبقى قرارها؟»</span></div></div>
+    </section>
+
+    <!-- 02 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 02 من 14</span><span class="chip">خريطة الوقت • ساعتان</span></div>
+      <h2>خريطة اللقاء الثاني</h2>
+      <p class="lead">من مراجعة اليوم الأول إلى عيادة البرومبت — اضغط على أي جزء لعرض النص الحرفي:</p>
+      <div class="timings">
+        <button type="button" class="tblock" data-pop="t1"><b>00:00–00:20 | RECAP</b> مراجعة UNDERSTAND وجسر المحاضرتين<span class="more">اضغط لعرض الشرح</span></button>
+        <button type="button" class="tblock" data-pop="t2"><b>00:20–00:29 | PROMPT BATTLE</b> نفس الأداة… ليه النتيجة اتغيّرت؟<span class="more">اضغط لعرض الشرح</span></button>
+        <button type="button" class="tblock" data-pop="t3"><b>00:29–00:37 | تشخيص</b> البرومبت مش تعويذة (Prompt ≠ Magic)<span class="more">اضغط لعرض الشرح</span></button>
+        <button type="button" class="tblock" data-pop="t4"><b>00:37–00:53 | THE 12 KEYS</b> لوحة التحكم (3 مجموعات × 4 مفاتيح)<span class="more">اضغط لعرض الشرح</span></button>
+        <button type="button" class="tblock" data-pop="t5"><b>00:53–01:23 | FRAMEWORK LADDER</b> TAG → RTF → CARE → CREATE → POORCAN<span class="more">اضغط لعرض الشرح</span></button>
+        <button type="button" class="tblock" data-pop="t6"><b>01:23–02:00 | BUILD vs TEST</b> الفصل الحاسم + Prompt Clinic + Mission 2<span class="more">اضغط لعرض الشرح</span></button>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 03 من 14</span><span class="chip">RECAP &amp; BRIDGE • 00:00–00:20</span></div>
+      <h2>جسر المحاضرتين: من اختيار الأداة إلى التوجيه</h2>
+      <p class="lead">ممكن تختار المهمة والقدرة والأداة المناسبة صح… وبرضه تاخد نتيجة وحشة!</p>
+      <div class="vs">
+        <div class="col good">
+          <h3>DAY 1 — UNDERSTAND</h3>
+          <p>سؤالنا كان: <b>أستخدم إيه؟</b><br>اختار الأداة من المهمة عبر معادلة: Task → Input → Output → Capability → Tool.</p>
+        </div>
+        <div class="col good">
+          <h3>DAY 2 — COMMUNICATE</h3>
+          <p>سؤالنا النهارده: <b>أطلب إزاي؟</b><br>اختيار الأداة الصح لا يضمن النتيجة الصح؛ الأداة لا تفكر بدلاً منك.</p>
+        </div>
+      </div>
+      <div class="quote"><div class="box">الربط الذهبي: <span>اليوم الأول: ما تبدأش بالأداة ابدأ بالمهمة • اليوم الثاني: ما تبدأش بالكتابة ابدأ بالتشخيص!</span></div></div>
+    </section>
+
+    <!-- 04 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 04 من 14</span><span class="chip">PROMPT BATTLE • 00:20–00:29</span></div>
+      <h2>Prompt Battle: نفس الأداة… ليه النتيجة اتغيّرت؟</h2>
+      <p class="lead">مقارنة حية لنتيجتين لنفس المهمة — اضغط على كل نسخة لعرض التحليل:</p>
+      <div class="vs">
+        <button type="button" class="col bad tap" data-pop="s4a">
+          <h3>Prompt V1 (مساحة تخمين كبيرة)</h3>
+          <p>«اكتب لي خطة لتعلم الإنجليزي.»</p>
+          <p class="nums">نتيجة عامة تصلح لأي شخص في العالم — 8 قرارات متروكة للأداة!</p>
+          <span class="more">اضغط لعرض الشرح</span>
+        </button>
+        <button type="button" class="col good tap" data-pop="s4b">
+          <h3>Prompt V2 (قرارات أوضح)</h3>
+          <p>«مستوايا مبتدئ، محتاجه لاجتماعات الشغل، 30 دقيقة يومياً لشهر، ركز على الاستماع والتحدث بموارد مجانية، وقسّم كل يوم لنشاط بمؤشر إنجاز.»</p>
+          <p class="nums">حسمنا: المستوى، السبب، الوقت، المدة، الأولوية، الموارد، الشكل، والقياس</p>
+          <span class="more">اضغط لعرض الشرح</span>
+        </button>
+      </div>
+      <div class="quote"><div class="box">Better Prompt ≠ More Words — <span>Better Prompt = Fewer Important Assumptions</span></div></div>
+    </section>
+
+    <!-- 05 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 05 من 14</span><span class="chip">تشخيص • 00:29–00:37</span></div>
+      <h2>البرومبت مش تعويذة (Prompt ≠ Magic)</h2>
+      <p class="lead">هندسة البرومبت مش حفظ جملة سحرية؛ هي معرفة 3 أسئلة قبل الكتابة:</p>
+      <ul class="items">
+        <li><b>1. إيه القرار اللي آخده أنا؟</b> وما ينفعش أسيبه للأداة تخمّنه من رأسها؟</li>
+        <li><b>2. إيه المعلومة اللي لازم الأداة تعرفها؟</b> حتى لا تملأ الفراغات بافتراضات عامة.</li>
+        <li><button type="button" class="station" data-pop="s5a"><b>تمرين التشخيص: «اعمل لي إعلان لمنتجي» / «عايز بوست عن إدارة الوقت»</b> — إيه اللي ناقص قبل ما نكتب؟<span class="more">اضغط لعرض التحليل</span></button></li>
+      </ul>
+      <div class="quote"><div class="box">المحترف مش أول واحد يعرف يكتب Prompt؛ <span>المحترف أول واحد يعرف: أنا لسه ما أعرفش إيه؟</span></div></div>
+    </section>
+
+    <!-- 06 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 06 من 14</span><span class="chip">THE 12 KEYS • 00:37–00:53</span></div>
+      <h2>لوحة التحكم — الـ 12 Keys</h2>
+      <p class="lead">ليست فورمة تُحفظ ولا يُشترط استخدامها كلها؛ المهمة هي التي تحكم أي مفاتيح تحتاجها:</p>
+      <div class="cols3">
+        <button type="button" class="box tap" data-pop="k1">
+          <h3>1. الاتجاه (Direction)</h3>
+          <p>1. Role<br>2. Task<br>3. Context<br>4. Audience<br>5. Goal</p>
+          <span class="more">اضغط لشرح المجموعة</span>
+        </button>
+        <button type="button" class="box tap" data-pop="k2">
+          <h3>2. الأدلة والحدود (Boundaries)</h3>
+          <p>6. Source<br>7. Constraints<br>8. Guardrails<br>9. Details</p>
+          <span class="more">اضغط لشرح المجموعة</span>
+        </button>
+        <button type="button" class="box tap" data-pop="k3">
+          <h3>3. التسليم والجودة (Delivery)</h3>
+          <p>10. Output Format<br>11. Language &amp; Tone<br>12. Quality Criteria</p>
+          <span class="more">اضغط لشرح المجموعة</span>
+        </button>
+      </div>
+      <div class="note"><b>تذكر:</b> Context = ده الموقف • Source = دي المادة المرجعية • Output Format = سلّمهولي إزاي • Quality Criteria = إمتى أعتبره كويس؟</div>
+    </section>
+
+    <!-- 07 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 07 من 14</span><span class="chip">تفاعل • Constraints vs Guardrails</span></div>
+      <h2>اختبار سريع: قيد (C) ولا خط أحمر (G)؟</h2>
+      <p class="lead">الفرق بين Constraint (حدود تنفيذية) و Guardrail (سلوك ممنوع قطعياً) — اضغط للتحقق:</p>
+      <ul class="items">
+        <li><button type="button" class="station" data-pop="cg1"><b>1. «أدوات مجانية فقط»</b><span class="more">اضغط لكشف الإجابة (C أم G؟)</span></button></li>
+        <li><button type="button" class="station" data-pop="cg2"><b>2. «لو المعلومة ناقصة ما تخمنش»</b><span class="more">اضغط لكشف الإجابة (C أم G؟)</span></button></li>
+        <li><button type="button" class="station" data-pop="cg3"><b>3. «الخطة لمدة أسبوعين وفي حدود 250 كلمة»</b><span class="more">اضغط لكشف الإجابة (C أم G؟)</span></button></li>
+        <li><button type="button" class="station" data-pop="cg4"><b>4. «ما تستخدمش معلومات شخصية لعملاء»</b><span class="more">اضغط لكشف الإجابة (C أم G؟)</span></button></li>
+      </ul>
+    </section>
+
+    <!-- 08 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 08 من 14</span><span class="chip">FRAMEWORK LADDER • 00:53–01:23</span></div>
+      <h2>سلّم الهياكل (1): TAG • RTF • CARE</h2>
+      <p class="lead">الـ 12 Keys تقولك إيه المعلومات الممكنة، والـ Framework يقولك إزاي ترتبها:</p>
+      <ul class="items">
+        <li><button type="button" class="station" data-pop="fw1"><b>TAG (Task — Action — Goal):</b> للمهام السريعة المباشرة وواضحة الهدف بدون تعقيد محيط.<span class="more">اضغط لعرض المثال العملي</span></button></li>
+        <li><button type="button" class="station" data-pop="fw2"><b>RTF (Role — Task — Format):</b> لما زاوية الخبرة وشكل التسليم (جدول، تقرير، إيميل) مهمين.<span class="more">اضغط لعرض المثال العملي</span></button></li>
+        <li><button type="button" class="station" data-pop="fw3"><b>CARE (Context — Action — Result — Example):</b> لما عندي موقف أو مشكلة واقعية ليها ظروف محددة.<span class="more">اضغط لعرض المثال العملي</span></button></li>
+      </ul>
+      <div class="note"><b>تنبيه مهم في CARE:</b> Result مش وعد سحري (لا تقل اضمنلي 20% مبيعات) — بل هدف تحسين ومؤشرات قياس.</div>
+    </section>
+
+    <!-- 09 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 09 من 14</span><span class="chip">FRAMEWORK LADDER • الهياكل المتقدمة</span></div>
+      <h2>سلّم الهياكل (2): CREATE • POORCAN</h2>
+      <p class="lead">للمحتوى الإبداعي، أو المشاريع المركبة اللي تكلفة الغلط فيها أعلى:</p>
+      <ul class="items">
+        <li><button type="button" class="station" data-pop="fw4"><b>CREATE (Character — Request — Examples — Adjustments — Type — Extras):</b> للمحتوى حيث الشخصية والأسلوب والنبرة جزء من الجودة.<span class="more">اضغط لعرض المثال العملي</span></button></li>
+        <li><button type="button" class="station" data-pop="fw5"><b>POORCAN (Persona — Objective — Output — Reasoning — Context — Audience — Negative):</b> للخطط المركبة متعددة القيود.<span class="more">اضغط لعرض المثال العملي</span></button></li>
+      </ul>
+      <div class="quote"><div class="box">القاعدة الذهبية: <span>أفضل Framework = أبسط Framework فيه المعلومات الكفاية للمهمة!</span></div></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 10 من 14</span><span class="chip">FRAMEWORK BATTLE • تفاعل</span></div>
+      <h2>خريطة الاختيار السريع (Framework Battle)</h2>
+      <p class="lead">اختر أبسط Framework مناسب لكل مهمة، والأهم: اعرف تبرر اختيارك!</p>
+      <div class="timings">
+        <button type="button" class="tblock" data-pop="fb1"><b>1. تلخيص اجتماع بسيط</b>مباشرة والهدف واضح → ؟<span class="more">اضغط لكشف الإجابة</span></button>
+        <button type="button" class="tblock" data-pop="fb2"><b>2. بوست فيسبوك بأسلوب محدد</b>محتوى والأسلوب مهم → ؟<span class="more">اضغط لكشف الإجابة</span></button>
+        <button type="button" class="tblock" data-pop="fb3"><b>3. حل مشكلة تأخير فريق</b>موقف أو مشكلة بظروف → ؟<span class="more">اضغط لكشف الإجابة</span></button>
+        <button type="button" class="tblock" data-pop="fb4"><b>4. خطة تسويق مركبة بميزانية محدودة</b>مركبة وقيودها كتير → ؟<span class="more">اضغط لكشف الإجابة</span></button>
+      </div>
+      <div class="note"><b>القاعدة:</b> مش عارف إيه الناقص في المهمة؟ ارجع أولاً للـ <b>12 Keys</b>!</div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 11 من 14</span><span class="chip">BUILD vs TEST • 01:23–01:31</span></div>
+      <h2>قاعدة الفصل الحاسم: Framework vs Checklist</h2>
+      <p class="lead">هل ناخد أول إجابة تطلع من البرومبت ونستخدمها فوراً؟ لأ! افصل البناء عن الفحص:</p>
+      <div class="vs">
+        <div class="col good">
+          <h3>Framework = BUILD (كيف أبني؟)</h3>
+          <p>يُستخدم لبناء البرومبت وتحديد المدخلات والقرارات الأساسية بوضوح (مثل: Role + Task + Format).</p>
+        </div>
+        <div class="col good">
+          <h3>Checklist = TEST (هل عدى الاختبار؟)</h3>
+          <p>تُستخدم لمراجعة النتيجة بعد خروجها (هل تحملنا المسؤولية؟ هل وضحنا الخطوة الجاية؟ هل النبرة محترمة؟).</p>
+        </div>
+      </div>
+      <button type="button" class="note tap" data-pop="s11a"><b>مثال تطبيقي (رسالة اعتذار لعميل بسبب تأخير):</b> شوف إزاي بنيناها بـ RTF وفحصناها بـ 5 أسئلة.<span class="more">اضغط لعرض المثال</span></button>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 12 من 14</span><span class="chip">PROMPT CLINIC • 01:31–01:51</span></div>
+      <h2>عيادة البرومبت (Prompt Clinic)</h2>
+      <p class="lead">تطبيق المسار الرباعي (DIAGNOSE → KEYS → FRAMEWORK → V2) على 3 حالات حقيقية:</p>
+      <div class="cols3">
+        <button type="button" class="box tap" data-pop="cl1">
+          <h3>CASE 1</h3>
+          <p>«اعملي خطة تسويق.»<br><b>المطلوب:</b> إيه الناقص؟ وأنهي Framework؟</p>
+          <span class="more">اضغط لعرض التشخيص و V2</span>
+        </button>
+        <button type="button" class="box tap" data-pop="cl2">
+          <h3>CASE 2</h3>
+          <p>«اكتب إيميل للمدير.»<br><b>المطلوب:</b> أنهي معلومة ناقصة هتفرق أكتر؟</p>
+          <span class="more">اضغط لعرض التشخيص و V2</span>
+        </button>
+        <button type="button" class="box tap" data-pop="cl3">
+          <h3>CASE 3</h3>
+          <p>«اكتب بوست عن الذكاء الاصطناعي.»<br><b>المطلوب:</b> اسم الـ Framework وصياغة V2.</p>
+          <span class="more">اضغط لعرض التشخيص و V2</span>
+        </button>
+      </div>
+      <p class="foot">المهم مش تحفظ اختيار المدرب؛ المهم تعرف تبرر اختيارك منطقياً.</p>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 13 من 14</span><span class="chip">MISSION 2 • Homework</span></div>
+      <h2>الواجب العملي: تحدي هندسة البرومبت (7 مراحل)</h2>
+      <p class="lead">اختار Prompt حقيقي استخدمته سابقاً وكانت نتيجته عامة، وطبّق عليه المسار التالي من دليل المتدرب:</p>
+      <button type="button" class="eq tap" data-pop="m2">BEFORE (V1) → DIAGNOSE → KEYS → FRAMEWORK → AFTER (V2) → TEST → COMPARE<span class="more">اضغط لعرض تفاصيل كل مرحلة ومعايير التقييم</span></button>
+      <ul class="items">
+        <li><b>معيار التقييم الأساسي:</b> جودة التشخيص وتحديد القرار المسلوب، وليس طول نص البرومبت.</li>
+        <li><b>سلامة الفصل:</b> لا تحشر قائمة الفحص (TEST) داخل برومبت البناء (BUILD).</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide">
+      <div class="kicker"><span class="n">الشريحة 14 من 14</span><span class="chip">END • DAY 2</span></div>
+      <div class="brand-band"><img src="workshop_banner.jpg" alt="ورشة الذكاء الاصطناعي بدون تعقيد — AI Navigators"></div>
+      <h2>من العشوائية إلى التحكم الكامل</h2>
+      <ul class="items">
+        <li><b>المسار الكامل:</b> Task → Capability → Tool → Diagnose → Choose the Keys → Choose the Framework → Build → Test → Improve.</li>
+        <li><b>القاعدتان الخالدتان:</b> 1. ما تبدأش بالأداة ابدأ بالمهمة. 2. اسأل نفسك: إيه القرار اللي سيبته للأداة وهو ما كانش المفروض يبقى قرارها؟</li>
+      </ul>
+      <div class="quote"><div class="box">اللقاء القادم (DAY 3 — USE): <span>استخدم الأدوات على شغل حقيقي!</span> — © 2026 Abo Aisel — AI Navigators</div></div>
+    </section>
+
+  </div>
+</main>
+
+<section class="overview" id="overview" aria-label="كل الشرائح">
+  <h2>كل شرائح اللقاء الثاني (COMMUNICATE)</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="modal-veil" id="modalVeil" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <div class="mk" id="modalKicker"></div>
+        <h3 id="modalTitle"></h3>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="إغلاق الشرح">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><button class="navbtn gold" id="modalOk" type="button">إغلاق ورجوع للشرائح</button></div>
+  </div>
+</div>
+
+<nav class="controls">
+  <button class="navbtn" id="prev" type="button">→ السابق</button>
+  <span id="counter">1 / 14</span>
+  <button class="navbtn gold" id="next" type="button">التالي ←</button>
+</nav>
+<div class="dots" id="dots"></div>
+<p class="hint">الشرائح بتتحرك لوحدها بالتشغيل التلقائي — وقّفه أو شغّله من الزر اللي فوق في أي وقت. اسحب يمين وشمال أو استخدم أسهم الكيبورد للتنقل، واضغط على أي عنصر في أي شريحة لعرض شرحه من السيناريو.</p>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var titles = [
+    'هندسة البرومبت من العشوائية للتحكم',
+    'خريطة اللقاء الثاني',
+    'جسر المحاضرتين: من الأداة إلى التوجيه',
+    'Prompt Battle: V1 vs V2',
+    'البرومبت مش تعويذة (Prompt ≠ Magic)',
+    'لوحة التحكم — الـ 12 Keys',
+    'اختبار سريع: Constraints vs Guardrails',
+    'سلّم الهياكل (1): TAG • RTF • CARE',
+    'سلّم الهياكل (2): CREATE • POORCAN',
+    'Framework Battle — خريطة الاختيار',
+    'قاعدة الفصل الحاسم: BUILD vs TEST',
+    'عيادة البرومبت (Prompt Clinic)',
+    'MISSION 2: تحدي هندسة البرومبت',
+    'الختام — من العشوائية إلى التحكم'
+  ];
+  var i = 0;
+  var bar = document.getElementById('bar'),
+      counter = document.getElementById('counter'),
+      prev = document.getElementById('prev'),
+      next = document.getElementById('next'),
+      dotsBox = document.getElementById('dots'),
+      grid = document.getElementById('grid'),
+      overview = document.getElementById('overview'),
+      stage = document.getElementById('stage');
+
+  slides.forEach(function (_, k) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.setAttribute('aria-label', 'الشريحة ' + (k + 1));
+    d.innerHTML = '<i></i>';
+    d.addEventListener('click', function () { show(k); });
+    dotsBox.appendChild(d);
+
+    var g = document.createElement('button');
+    g.type = 'button';
+    g.innerHTML = '<span class="gn">الشريحة ' + (k + 1) + '</span><span class="gt"></span>';
+    g.querySelector('.gt').textContent = titles[k];
+    g.addEventListener('click', function () { show(k); overview.classList.remove('open'); stage.scrollIntoView(); });
+    grid.appendChild(g);
+  });
+  var dots = Array.prototype.slice.call(dotsBox.children);
+  var cards = Array.prototype.slice.call(grid.children);
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    cards.forEach(function (c, k) { c.classList.toggle('cur', k === i); });
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    if (typeof scheduleAuto === 'function') scheduleAuto();
+  }
+  function go(d) { show(i + d); }
+  prev.addEventListener('click', function () { go(-1); });
+  next.addEventListener('click', function () { go(1); });
+
+  var POPUPS = {
+    t1: { k: '00:00–00:20 • RECAP', t: 'مراجعة اليوم الأول وجسر المحاضرتين',
+      b: '<p>نراجع سريعاً: ChatGPT ≠ AI، والفرق بين Traditional (Predict / Classify) و Generative (Generate)، وسلم Company → Model → Tool → Feature → Agent، ومعادلة Task → Input → Output → Capability → Tool.</p>'
+       + '<p class="mq">جسر المحاضرتين: <span>ممكن أختار الأداة الصح وبرضه آخد نتيجة وحشة</span> — لأن اختيار الأداة الصح مش معناه إنك كلمتها صح!</p>' },
+    t2: { k: '00:20–00:29 • PROMPT BATTLE', t: 'نفس الأداة… ليه النتيجة اتغيّرت؟',
+      b: '<p>نفتح أي أداة ونجرّب Prompt V1 ثم Prompt V2. النتيجة تتحسن فوراً — مش لأن الأداة بقت أذكى فجأة، لكن لأننا أخذنا منها قرارات كانت مضطرة تخمّنها.</p>' },
+    t3: { k: '00:29–00:37 • تشخيص', t: 'البرومبت مش تعويذة (Prompt ≠ Magic)',
+      b: '<p>هندسة البرومبت مش حفظ جملة سحرية («انسخ البرومبت ده وهيغير حياتك»). هي إنك تعرف: إيه القرار اللي آخده أنا؟ إيه المعلومة اللي لازم الأداة تعرفها؟ وإيه اللي ينفع أسيبه للأداة؟</p>' },
+    t4: { k: '00:37–00:53 • THE 12 KEYS', t: 'لوحة التحكم — 12 مفتاحاً',
+      b: '<p>مقسّمة إلى 3 مجموعات × 4–5 مفاتيح: الاتجاه، الأدلة والحدود، التسليم والجودة. مش فورمة ولا لازم تستخدمهم كلهم — المهمة هي اللي بتحكم.</p>' },
+    t5: { k: '00:53–01:23 • FRAMEWORK LADDER', t: 'خمس طرق لترتيب القرارات',
+      b: '<p>TAG → RTF → CARE → CREATE → POORCAN. التدرج من البسيط المباشر إلى المركب متعدد القيود.</p>' },
+    t6: { k: '01:23–02:00 • BUILD vs TEST + CLINIC', t: 'الفصل الحاسم وعيادة البرومبت',
+      b: '<p>نفصل البناء (Framework = BUILD) عن الاختبار (Checklist = TEST)، ثم نطبق عملياً على 3 حالات في Prompt Clinic ونختم بواجب الـ 7 مراحل.</p>' },
+
+    s4a: { k: 'الشريحة 04 • Prompt Battle', t: 'تشريح Prompt V1',
+      b: '<p>«اكتب لي خطة لتعلم الإنجليزي» — تركت للأداة تحديد: مستواك، سبب التعلم، وقتك اليومي، المدة، الأولوية (قواعد أم محادثة)، نوع الموارد، شكل الخطة، ومؤشر الإنجاز!</p>' },
+    s4b: { k: 'الشريحة 04 • Prompt Battle', t: 'تشريح Prompt V2',
+      b: '<p>النسخة التانية حسمت 8 قرارات في 3 سطور فقط: مبتدئ + لاجتماعات الشغل + 30 دقيقة يومياً + شهر + استماع وتحدث + موارد مجانية + نشاط يومي + مؤشر إنجاز.</p><p class="mq">القاعدة: <span>الهدف مش Prompt أطول؛ الهدف إن القرارات المهمة تبقى أوضح.</span></p>' },
+    s5a: { k: 'الشريحة 05 • تمرين التشخيص', t: '«اعمل لي إعلان لمنتجي» / «عايز بوست عن إدارة الوقت»',
+      b: '<p>كل معلومة مؤثرة ما حددتهاش بتتحول لمساحة تخمين: المنتج؟ الجمهور؟ المنصة؟ الهدف؟ العرض؟ النبرة؟ الشكل؟</p><p class="mq">تمرين التشخيص: <span>ما تصلحش البرومبت الأول؛ اكتب سؤال واحد لازم نسأله الأول!</span></p>' },
+
+    k1: { k: 'المجموعة 1 من 3 • الاتجاه (Direction)', t: 'Role • Task • Context • Audience • Goal',
+      b: '<p><b>Role:</b> زاوية الخبرة (اتصرف كمصمم برامج تدريبية للمبتدئين — مش أعظم خبير في الكون).</p><p><b>Task:</b> الفعل المطلوب بدقة (حلل أسباب انخفاض التسجيل واقترح 5 فرضيات).</p><p><b>Context:</b> ملابسات الموقف والظروف.</p><p><b>Audience:</b> لمن يُوجّه المخرج ومستواه.</p><p><b>Goal:</b> الغاية النهائية من المخرج.</p>' },
+    k2: { k: 'المجموعة 2 من 3 • الأدلة والحدود (Boundaries)', t: 'Source • Constraints • Guardrails • Details',
+      b: '<p><b>Source:</b> المادة المرجعية الحصرية (اعتمد على التقرير المرفق فقط).</p><p><b>Constraints:</b> حدود التنفيذ (250 كلمة، أسبوع، أدوات مجانية).</p><p><b>Guardrails:</b> الخطوط الحمراء (ما تخترعش بيانات أو أرقام).</p><p><b>Details:</b> العناصر الفرعية الواجب تضمينها.</p>' },
+    k3: { k: 'المجموعة 3 من 3 • التسليم والجودة (Delivery)', t: 'Output Format • Language & Tone • Quality Criteria',
+      b: '<p><b>Output Format:</b> هيئة الاستلام (جدول، إيميل، Checklist، JSON، Script).</p><p><b>Language &amp; Tone:</b> عامية مصرية بسيطة ومباشرة بدون مبالغة.</p><p><b>Quality Criteria:</b> شروط قبول النتيجة (تُستخدم لاحقاً في الـ Checklist).</p>' },
+
+    cg1: { k: 'اختبار سريع • C أم G؟', t: '«أدوات مجانية فقط»', b: '<p class="mq">الإجابة: <span>C — Constraint (قيد تنفيذي)</span></p><p>يحدد نطاق الموارد المتاحة للتنفيذ.</p>' },
+    cg2: { k: 'اختبار سريع • C أم G؟', t: '«لو المعلومة ناقصة ما تخمنش»', b: '<p class="mq">الإجابة: <span>G — Guardrail (خط أحمر)</span></p><p>يمنع الأداة من الهلوسة وتأليف بيانات.</p>' },
+    cg3: { k: 'اختبار سريع • C أم G؟', t: '«الخطة لمدة أسبوعين وفي حدود 250 كلمة»', b: '<p class="mq">الإجابة: <span>C — Constraint (قيد تنفيذي)</span></p><p>يضبط الحجم والمدة الزمنية للحل.</p>' },
+    cg4: { k: 'اختبار سريع • C أم G؟', t: '«ما تستخدمش معلومات شخصية لعملاء»', b: '<p class="mq">الإجابة: <span>G — Guardrail (خط أحمر)</span></p><p>سلوك ممنوع قطعياً لحماية الخصوصية.</p>' },
+
+    fw1: { k: 'الهيكل 1 • TAG', t: 'Task — Action — Goal',
+      b: '<p><b>مثال من السيناريو:</b> «لخّص ملاحظات الاجتماع، واستخرج القرارات والمهام والمسؤول عن كل مهمة، بهدف تحويل الاجتماع لقائمة متابعة تنفيذية.»</p><p class="mq">TAG = <span>عارف أنا عايز إيه… وعارف عايزه ليه.</span></p>' },
+    fw2: { k: 'الهيكل 2 • RTF', t: 'Role — Task — Format',
+      b: '<p><b>مثال من السيناريو:</b> «اتصرف كمسؤول تجربة عملاء. حلل الشكاوى واستخرج الأسباب المتكررة. اعرض النتيجة في جدول: المشكلة / التكرار / السبب / الإجراء.»</p><p class="mq">RTF = <span>مين هتكون؟ هتعمل إيه؟ هتسلّمهولي إزاي؟</span></p>' },
+    fw3: { k: 'الهيكل 3 • CARE', t: 'Context — Action — Result — Example',
+      b: '<p><b>مثال من السيناريو:</b> Context: محل حلويات محلي بميزانية محدودة • Action: اقترح خطة محتوى وعروض لأسبوعين • Result: زيادة الاستفسارات المحلية ومعرفة أنهي محتوى أفضل • Example: خلف الكواليس / آراء العملاء.</p>' },
+    fw4: { k: 'الهيكل 4 • CREATE', t: 'Character — Request — Examples — Adjustments — Type — Extras',
+      b: '<p><b>مثال من السيناريو:</b> «اكتب بصوت صانع محتوى عملي بيتكلم مع صاحبه. اكتب منشور عن مشكلة جمع البرومبتات الجاهزة بدون فهم استخدامها. ابدأ بموقف شخص عنده مئات البرومبتات لكنه مش عارف يختار. استخدم عامية مصرية هادية ومن غير مبالغة. خلي الناتج منشور فيسبوك قصصي واختم بسؤال طبيعي.»</p>' },
+    fw5: { k: 'الهيكل 5 • POORCAN', t: 'Persona — Objective — Output — Reasoning — Context — Audience — Negative',
+      b: '<p><b>ملاحظة Reasoning:</b> هنا مش كشف التفكير الداخلي، بل تحديد معايير القرار (مثل: قيّم حسب التكلفة وسهولة التنفيذ وسرعة الاختبار وقابلية القياس).</p><p><b>مثال:</b> استراتيجي تسويق + خطة شهر + جدول أسبوعي + معايير التقييم + شخص واحد للسوشيال + ما تقترحش أكتر من 3 قنوات وما تخترعش بيانات.</p>' },
+
+    fb1: { k: 'Framework Battle • 1', t: 'تلخيص اجتماع بسيط', b: '<p class="mq">الأنسب: <span>TAG (أو RTF لو يهمك شكل تسليم محدد)</span></p><p>مباشرة وواضحة الهدف بدون تعقيد محيط.</p>' },
+    fb2: { k: 'Framework Battle • 2', t: 'بوست بأسلوب محدد', b: '<p class="mq">الأنسب: <span>CREATE</span></p><p>لأن الشخصية والنبرة والأسلوب ونوع المنشور جزء أساسي من الجودة.</p>' },
+    fb3: { k: 'Framework Battle • 3', t: 'مشكلة تأخير فريق', b: '<p class="mq">الأنسب: <span>CARE</span></p><p>تنطلق من موقف/مشكلة ذات سياق وظروف محددة.</p>' },
+    fb4: { k: 'Framework Battle • 4', t: 'خطة تسويق مركبة', b: '<p class="mq">الأنسب: <span>POORCAN</span></p><p>عندما تزيد القيود والموارد والقنوات وتكلفة الغلط.</p>' },
+
+    s11a: { k: 'الشريحة 11 • BUILD vs TEST', t: 'مثال رسالة اعتذار لعميل بسبب تأخير',
+      b: '<p><b>BUILD (بـ RTF):</b> Role: مسؤول خدمة عملاء • Task: اعتذار + الخطوة التالية • Format: رسالة واتساب قصيرة.</p><p><b>TEST (بـ Checklist بعد النتيجة):</b> 1. هل تحملنا المسؤولية؟ 2. هل وضحنا الخطوة الجاية؟ 3. هل فيه وعد مش مضمون؟ 4. هل النبرة محترمة؟ 5. هل الموعد المكتوب مؤكد؟</p>' },
+
+    cl1: { k: 'Prompt Clinic • CASE 1', t: '«اعملي خطة تسويق» → V2',
+      b: '<p><b>التشخيص:</b> ناقص Context, Audience, Goal, Budget, مدة, موارد, قياس.</p><p><b>Framework:</b> CARE لو بسيطة، أو POORCAN لو قيودها كتير.</p><p><b>V2:</b> «عندنا متجر ملابس محلي في المنصورة بيستهدف سيدات من 20 لـ 35 سنة. الميزانية 4000 جنيه للشهر، وعندنا فيسبوك وإنستجرام وشخص واحد بيعمل المحتوى. اقترح خطة 4 أسابيع لزيادة الاستفسارات المؤهلة وزيارات المتجر، رتب الأنشطة حسب الأولوية وحدد تكلفة تقريبية وKPI لكل نشاط، وما تفترضش فريق إنتاج أو ميزانية إضافية.»</p>' },
+    cl2: { k: 'Prompt Clinic • CASE 2', t: '«اكتب إيميل للمدير» → V2',
+      b: '<p><b>Framework:</b> RTF.</p><p><b>V2:</b> «اتصرف كمساعد أعمال محترف. اكتب إيميل قصير لمديري أطلب فيه نقل موعد تسليم التقرير من الثلاثاء للخميس بسبب تأخر بيانات المبيعات. وضح إن المسودة الأولية هتبقى جاهزة الثلاثاء. خلي الرسالة مهنية ومباشرة وفي حدود 120 كلمة.»</p>' },
+    cl3: { k: 'Prompt Clinic • CASE 3', t: '«اكتب بوست عن الذكاء الاصطناعي» → V2',
+      b: '<p><b>Framework:</b> CREATE.</p><p><b>V2:</b> «اكتب بصوت صانع محتوى عملي بيتكلم مع صناع محتوى بيستخدموا AI بالفعل. اعمل منشور فيسبوك يشرح إن تغيير الأداة مش بيحل مشكلة الطلب الغامض. ابدأ بموقف شخص جرّب 3 أدوات وكل مرة طلعله محتوى عام. استخدم عامية مصرية بسيطة ونبرة هادية، وخلي البداية قصصية وبعدها استخرج درس عملي. اختم بالسؤال: لما النتيجة ما تعجبكش، أول حاجة بتغيرها إيه: الأداة ولا الطلب؟»</p>' },
+
+    m2: { k: 'الشريحة 13 • MISSION 2', t: 'تفاصيل الواجب العملي (7 مراحل)',
+      b: '<p><b>1. BEFORE:</b> البرومبت الأصلي V1.<br><b>2. DIAGNOSE:</b> إيه القرار المسلوب والمعلومات الناقصة؟<br><b>3. KEYS:</b> اختيار 2–4 مفاتيح حاسمة من الـ 12 Keys.<br><b>4. FRAMEWORK:</b> اختيار أبسط Framework + التبرير.<br><b>5. AFTER:</b> كتابة البرومبت المطوّر V2.<br><b>6. TEST:</b> Checklist من 3–5 نقاط (نعم/لا).<br><b>7. COMPARE:</b> الفارق الجوهري بين V1 و V2 والتحسين القادم.</p>' }
+  };
+
+  var veil = document.getElementById('modalVeil'),
+      mKicker = document.getElementById('modalKicker'),
+      mTitle = document.getElementById('modalTitle'),
+      mBody = document.getElementById('modalBody'),
+      mClose = document.getElementById('modalClose'),
+      lastFocus = null;
+
+  function openPop(key) {
+    var p = POPUPS[key];
+    if (!p) return;
+    lastFocus = document.activeElement;
+    mKicker.textContent = p.k;
+    mTitle.textContent = p.t;
+    mBody.innerHTML = p.b;
+    mBody.scrollTop = 0;
+    veil.hidden = false;
+    document.body.classList.add('locked');
+    mClose.focus();
+    if (typeof pauseAuto === 'function') pauseAuto();
+  }
+  function closePop() {
+    veil.hidden = true;
+    document.body.classList.remove('locked');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (typeof scheduleAuto === 'function') scheduleAuto();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pop]'), function (btn) {
+    btn.addEventListener('click', function () { openPop(btn.getAttribute('data-pop')); });
+  });
+  mClose.addEventListener('click', closePop);
+  document.getElementById('modalOk').addEventListener('click', closePop);
+  veil.addEventListener('click', function (e) { if (e.target === veil) closePop(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!veil.hidden) { if (e.key === 'Escape') closePop(); return; }
+    if (e.key === 'ArrowLeft') go(1);
+    else if (e.key === 'ArrowRight') go(-1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!veil.hidden) { x0 = null; return; }
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 55) go(dx < 0 ? 1 : -1);
+    x0 = null;
+  }, { passive: true });
+
+  document.getElementById('btnOverview').addEventListener('click', function () {
+    overview.classList.toggle('open');
+    if (overview.classList.contains('open')) overview.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('btnFull').addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+
+  var AUTO_MS = 30000;
+  var autoOn = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var autoTimer = null;
+  var btnPlay = document.getElementById('btnPlay'),
+      autoFill = document.getElementById('autoFill');
+
+  function renderPlayBtn() {
+    btnPlay.textContent = autoOn ? '⏸ إيقاف التشغيل التلقائي' : '▶ تشغيل تلقائي';
+    btnPlay.classList.toggle('off', !autoOn);
+    btnPlay.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+    if (!autoOn) { autoFill.style.transition = 'none'; autoFill.style.width = '0'; }
+  }
+  function pauseAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    var w = autoFill.getBoundingClientRect().width;
+    var parentW = autoFill.parentElement.getBoundingClientRect().width || 1;
+    autoFill.style.transition = 'none';
+    autoFill.style.width = (w / parentW * 100) + '%';
+  }
+  function scheduleAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    if (!autoOn || !veil.hidden || document.hidden) return;
+    if (i >= slides.length - 1) { autoOn = false; renderPlayBtn(); return; }
+    autoFill.style.transition = 'none';
+    autoFill.style.width = '0';
+    void autoFill.offsetWidth;
+    autoFill.style.transition = 'width ' + AUTO_MS + 'ms linear';
+    autoFill.style.width = '100%';
+    autoTimer = setTimeout(function () { autoTimer = null; go(1); }, AUTO_MS);
+  }
+  btnPlay.addEventListener('click', function () {
+    autoOn = !autoOn;
+    renderPlayBtn();
+    if (autoOn) scheduleAuto(); else pauseAuto();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseAuto(); else scheduleAuto();
+  });
+
+  renderPlayBtn();
+  show(0);
+</script>
+</body>
+</html>
